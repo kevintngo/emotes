@@ -1,0 +1,11 @@
+* text=auto
+*.blend binary
+*.fbx binary
+*.glb binary
+*.jpg binary
+*.mp4 binary
+*.uasset binary
+*.umap binary
+*.webp binary
+Emotes.html -diff linguist-generated=true
+pack/catalog.json linguist-generated=true

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emotes · Three.js</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;color-scheme:dark}
+body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#1b3542,#070f16 62%,#02050a);color:#edf3f6;font:15px system-ui}
+canvas{display:block;touch-action:none}
+nav{position:fixed;inset:auto 0 max(5vh,18px);display:flex;justify-content:center;align-items:center;gap:18px}
+select{font:inherit;border-radius:8px;background:#11212b;padding:10px 12px;border:1px solid #42525e}
+label{display:flex;gap:8px;align-items:center}
+input{width:17px;height:17px;accent-color:#ff946e}
+</style>
+<script type="importmap">
+{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav>
+<select id="emote" aria-label="Emote" disabled><option>Loading…</option></select>
+<label><input id="props" type="checkbox" checked disabled>Props</label>
+</nav>
+<script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { loadEmotes } from './three.js'
+
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60)
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
+renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+document.body.append(renderer.domElement)
+const controls = new OrbitControls(camera, renderer.domElement)
+controls.target.set(0, 0.86, 0)
+controls.enablePan = false
+controls.maxDistance = 18
+controls.minDistance = 1.8
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight
+  camera.position.set(Math.max(4.9, 6.7 / camera.aspect), 1.37, 0)
+  camera.updateProjectionMatrix()
+  renderer.setSize(innerWidth, innerHeight)
+  controls.update()
+}
+resize()
+addEventListener('resize', resize)
+
+const key = new THREE.DirectionalLight(0xffefdc, 2.6)
+key.position.set(4, 5, 3)
+const rim = new THREE.DirectionalLight(0xa7dfff, 3.5)
+rim.position.set(-3, 2, -2)
+scene.add(key, rim, new THREE.HemisphereLight(0xe3eeff, 0x625a55, 1.8))
+
+const select = document.querySelector('#emote')
+const props = document.querySelector('#props')
+const library = await loadEmotes()
+await library.loadProps()
+select.replaceChildren()
+for (const entry of library.catalog.emotes) select.add(new Option(entry.label, entry.id))
+select.value = 'QuickDraw'
+select.disabled = false
+props.disabled = false
+let reaction
+function show(time = 0) {
+  reaction?.remove()
+  reaction = library.create(select.value, { loop: true, props: props.checked })
+  reaction.seek(time)
+  scene.add(reaction.group)
+}
+select.onchange = () => show()
+props.onchange = () => show(reaction.actors[0].action.time)
+show()
+
+let last = performance.now()
+renderer.setAnimationLoop((now) => {
+  reaction.update(Math.max(0, (now - last) / 1000))
+  last = now
+  renderer.render(scene, camera)
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030911">
+<title>emotes</title>
+<style>{{css}}</style>
+</head>
+<body>
+<main>
+<header>
+<div id="sign"><strong>emotes</strong><span id="position" aria-live="polite"></span></div>
+<nav aria-label="Library">
+<button id="browse" aria-label="Browse emotes" aria-haspopup="dialog" title="Browse emotes (B)" class="outlined"><span>Browse</span></button>
+<button id="props" aria-label="Show props" aria-pressed="true" class="outlined" title="Show or hide props (P)"><span>Props</span></button>
+<button id="save" aria-label="Save GLB" class="outlined"><span>Save GLB</span></button>
+<button id="full" aria-label="Full screen" title="Full screen (F)"></button>
+</nav>
+</header>
+<section id="stage" aria-label="Animation preview">
+<canvas id="view" aria-label="Drag to rotate the dummies. Double-click to reset the view."></canvas>
+<div id="labels"></div>
+</section>
+<footer>
+<input type="range" value="0" step="1" min="0" id="seek" aria-label="Frame">
+<div class="row">
+<div class="side">
+<button id="prev" aria-label="Previous" title="Previous (Left arrow)"></button>
+<button id="toggle" aria-label="Pause" title="Play or pause (Space)"></button>
+<button id="next" aria-label="Next" title="Next (Right arrow)"></button>
+<span id="timer"></span>
+</div>
+<div class="side">
+<button id="reset" aria-label="Reset view" title="Reset view (R)" hidden></button>
+<button id="speed" aria-label="Playback speed" title="Playback speed">1×</button>
+<button id="repeat" aria-label="Repeat selection" aria-pressed="false" title="Repeat selection (L)"></button>
+<span class="hair"></span>
+<button id="mode" aria-pressed="true" title="Change layout (V)"><span>Lineup</span></button>
+<button id="hide" aria-label="Hide controls" title="Hide controls (H)"></button>
+</div>
+</div>
+</footer>
+<button id="show" aria-label="Show controls" title="Show controls (H)"></button>
+<div id="status" role="status"></div>
+<dialog id="picker" aria-labelledby="title">
+<div id="cap"><h1 id="title">All emotes</h1><button id="close" aria-label="Close" title="Close (Esc)"></button></div>
+<div id="cards"></div>
+</dialog>
+<div id="error" role="alert" hidden></div>
+</main>
+<template id="license">{{notice}}</template>
+<script>{{script}}</script>
+</body>
+</html>
