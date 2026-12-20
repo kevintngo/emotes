@@ -1,3 +1,4 @@
+import { accessories } from '../body/props.js'
 import { propLibrary } from './props.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { clips, emotes } from '../motion/index.js'
@@ -21,6 +22,7 @@ const catalog = {
     clips: takes.map((c) => c.id),
     frames,
     hit,
+    previewYaw: takes[0].yaw,
     ...(spacing
       ? {
           spacing,
@@ -40,6 +42,7 @@ const catalog = {
     partner,
     spacing,
     ...(air.length ? { air } : {}),
+    props: accessories(id).map(({ bone, object }) => ({ bone, node: id + '_' + bone, label: object.name })),
     glb: 'clips/' + id + '.glb',
     fbx: 'FBX/A_' + id + '.fbx',
   })),

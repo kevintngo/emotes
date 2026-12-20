@@ -144,7 +144,7 @@ export function solid(color, metalness = 0.15, roughness = 0.42) {
     materials.set(
       name,
       new T.MeshStandardMaterial({
-        name: 'Trim ' + color.toString(16),
+        name: 'Trim ' + color.toString(16).padStart(6, '0'),
         color,
         roughness,
         metalness,

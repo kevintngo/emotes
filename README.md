@@ -1,10 +1,10 @@
 # Emotes
 
-15 original game emotes for **Three.js, Blender and Unreal Engine**. The set includes 12 solo reactions and three synchronized pairs. Each role has a reusable 60 fps animation with finger poses, a stationary root and a shared starting stance.
+30 original game emotes for **Three.js, Blender and Unreal Engine**. Play 24 solo reactions and six synchronized pairs, or [retarget the 36 clips](guide/retarget.md) to your own characters. Each clip runs at 60 fps with individual finger tracks, a stationary root and a shared starting stance.
 
-[![Quick Draw followed by Shockwave](guide/preview.webp)](https://github.com/kevintngo/emotes/raw/refs/heads/main/guide/trailer.mp4)
+[![A standing back tuck followed by a jumping high five](guide/encore.webp)](guide/encore.mp4)
 
-[Watch the trailer](https://github.com/kevintngo/emotes/raw/refs/heads/main/guide/trailer.mp4) · [Download the pack](https://github.com/kevintngo/emotes/archive/refs/heads/main.zip) · [Browse all poses](guide/emotes.jpg) · [MIT license](LICENSE)
+[Watch Encore](guide/encore.mp4) · [Watch the first trailer](guide/trailer.mp4) · [Download the pack](https://github.com/kevintngo/emotes/archive/refs/heads/main.zip) · [Browse all poses](guide/emotes.jpg) · [MIT license](LICENSE)
 
 ## Start here
 
@@ -12,13 +12,13 @@ Extract the ZIP or clone the repository. The models, clips, Blender scenes and U
 
 | I want to… | Open | First step |
 | --- | --- | --- |
-| Preview all 15 offline | [Emotes.html](Emotes.html) | Open the downloaded file in a WebGL 2 browser. Click **Browse** and pick a reaction. |
+| Preview all 30 offline | [Emotes.html](Emotes.html) | Open the downloaded file in a WebGL 2 browser. Click **Browse** and pick a reaction. |
 | Run the Three.js example | [examples/three.html](examples/three.html) | Run `npm ci` and `npm run demo` from the repository root. Open the local URL. |
 | Use Blender | [Emotes.blend](pack/Blender/Emotes.blend) | In Blender 5.2, choose **14 · Quick Draw** in the Scene selector and press Space. |
 | Use Unreal Engine | [Emotes.uproject](pack/Unreal/Emotes.uproject) | Open the project in Unreal Engine 5.9 and press **Play**. Keep its `Config` and `Content` folders together. |
-| Retarget an animation | [GLB clips](pack/clips) or [FBX clips](pack/FBX) | Match the source T-pose and map the pelvis, spine, limbs and fingers. |
+| Use my own character | [Retargeting guide](guide/retarget.md) | Match rest poses and map the skeleton once. Start with `RoyalWave` before fitting props and pairs. |
 
-The offline player supports dragging to orbit, **P** to toggle props and **H** to hide the controls. Use Space to pause, comma and period to step through frames, and **R** to reset the view. **Save GLB** exports the plain dummy and the selected actions on one skeleton.
+Open `Emotes.html#Encore` to start with the new set. Use a performance ID such as `Emotes.html#PhotoOp` for a specific emote. The offline player supports dragging to orbit, **P** to toggle props and **H** to hide the controls. Use Space to pause, comma and period to step through frames, and **R** to reset the view. **Save GLB** exports the plain dummy and the selected actions on one skeleton.
 
 ## Three.js
 
@@ -51,19 +51,21 @@ Use `emotes.create('Louder')` for a one-shot. `restart()` replays it and `seek(s
 
 ## Blender
 
-The **Emotes** scene has the plain dummy and 18 reusable Action assets. Select **Armature**, then pick an action in the Action Editor. To reuse an action in another file, use **File → Append**, select `Emotes.blend`, open **Action** and choose a clip.
+The **Emotes** scene has the plain dummy and 36 reusable Action assets. Select **Armature**, then pick an action in the Action Editor. To reuse an action on a matching armature in another file, use **File → Append**, select `Emotes.blend`, open **Action** and choose a clip.
 
-Each numbered scene has its own playback range, camera, studio lights and highlight marker. **14 · Quick Draw** and **15 · Shockwave** include both roles. Use Material Preview to see the textures. The [optional Python helper](examples/blender.py) lets you switch scenes with `play_emote("QuickDraw")` or hide accessories with `play_emote("QuickDraw", props=False)`.
+Each numbered scene has its own playback range, camera, studio lights and highlight marker. All six pairs include both roles. Open **30 · High Flyers** to inspect the midair contact. Use Material Preview to see the textures. The [optional Python helper](examples/blender.py) lets you switch scenes with `play_emote("QuickDraw")` or hide accessories with `play_emote("QuickDraw", props=False)`.
 
 ## Unreal Engine
 
-[The native project](pack/Unreal) includes 15 preview maps, 18 animation sequences, an IK Rig and removable props. In the Content Browser, open **Content → Emotes → Previews** to switch maps. Right-click a sequence or map and choose **Asset Actions → Migrate** to bring it and its dependencies into another project.
+[The native project](pack/Unreal) includes 30 preview maps, 36 animation sequences, an IK Rig and removable props. In the Content Browser, open **Content → Emotes → Previews** to switch maps. Right-click a sequence or map and choose **Asset Actions → Migrate** to bring it and its dependencies into another project.
 
 For an FBX workflow, import [SK_Dummy.fbx](pack/FBX/SK_Dummy.fbx) as a skeletal mesh, then import any `A_*.fbx` onto that skeleton at 60 Hz. Keep root motion disabled. See the [Unreal guide](guide/unreal.md) for materials, retargeting and rebuilding.
 
 ## Performances
 
-![All 15 emotes at their highlight frames](guide/emotes.jpg)
+![All 30 emotes at their highlight frames](guide/emotes.jpg)
+
+### Original set
 
 | ID | Gesture | Duration |
 | --- | --- | ---: |
@@ -83,6 +85,26 @@ For an FBX workflow, import [SK_Dummy.fbx](pack/FBX/SK_Dummy.fbx) as a skeletal 
 | `QuickDraw` | Settle a standoff with finger guns | 3.73 s |
 | `Shockwave` | Bump fists and recoil together | 3.58 s |
 
+### Encore
+
+| ID | Gesture | Duration |
+| --- | --- | ---: |
+| `FullSend` | Tuck into a backflip and stick the landing | 2.80 s |
+| `SlowClap` | Give two reluctant claps, then break into applause | 2.97 s |
+| `PerfectTen` | Hold up a ten and give a thumbs-up | 2.97 s |
+| `LightsOut` | Yawn, doze off on folded hands and start awake | 3.92 s |
+| `SoundCheck` | Ask for quiet, then call through a megaphone | 3.28 s |
+| `JumpScare` | Peek around, leap sideways and catch your breath | 2.90 s |
+| `Rimshot` | Count in, roll across air drums and hit the cymbals | 3.40 s |
+| `PowerChord` | Strum a six-string and slide up the neck | 3.58 s |
+| `FrontRow` | Bounce and wave a foam finger | 3.12 s |
+| `RoyalWave` | Lift your chin and greet the crowd | 3.17 s |
+| `PhotoOp` | Frame a selfie, flash a peace sign and check the shot | 3.25 s |
+| `Swoon` | Gasp, fan yourself and faint | 3.15 s |
+| `StringTheory` | Lift a partner like a marionette and cut the strings | 3.87 s |
+| `NearMiss` | Duck a punch, dodge a kick and exchange bows | 3.97 s |
+| `HighFlyers` | Jump into a high five and salute the crowd | 4.00 s |
+
 ### Pair placement
 
 The Three.js loader, Blender scenes and Unreal maps handle placement. For a custom setup, append `A` and `B` to the ID, place the actors half the listed distance from center and start both actions on the same tick.
@@ -92,18 +114,21 @@ The Three.js loader, Blender scenes and Unreal maps handle placement. For a cust
 | `LeftHanging` | 1.382 m | 81 |
 | `QuickDraw` | 1.806 m | 90 |
 | `Shockwave` | 1.412 m | 78 |
+| `StringTheory` | 1.850 m | 111 |
+| `NearMiss` | 1.096 m | 119 |
+| `HighFlyers` | 1.450 m | 96 |
 
 In glTF, place A on +Z and B on −Z, with Y rotations of +90° and −90°. In Unreal, use +Y and −Y in centimeters with yaw −90° and +90°. Rotate or translate the pair as a unit. When retargeting, check foot plants, hand contact and spacing on the target bodies.
 
 ### Props
 
-![Felt hats, wristbands, bow tie, headphones, sunglasses, leather belt and antenna](guide/props.jpg)
+![Accessories and handheld props from both sets](guide/props.jpg)
 
-Eight emotes use 14 optional pieces with embedded color, normal and roughness maps. The [prop guide](guide/props.md) lists the joint for each piece and how to swap it. The base GLB, FBX motions and skeleton work independently of the props.
+18 emotes use 26 optional pieces with embedded color, normal and roughness maps. The [prop guide](guide/props.md) lists the joint for each piece and how to swap it. The base GLB, FBX motions and skeleton work independently of the props.
 
 ## Rig and source
 
-The [full GLB](pack/Emotes.glb) contains one vertex-colored dummy, 53 joints and 18 named animations. [Individual GLBs](pack/clips) contain only the joint hierarchy and a single animation. Units are meters with +Y up, +X forward and +Z to the character's right. The root stays at the origin. Steps and jumps move the pelvis.
+The [full GLB](pack/Emotes.glb) contains one vertex-colored dummy, 53 joints and 36 named animations. [Individual GLBs](pack/clips) contain only the joint hierarchy and a single animation. Units are meters with +Y up, +X forward and +Z to the character's right. The root stays at the origin. Steps and jumps move the pelvis.
 
 The [catalog](pack/catalog.json) lists joint parents, frame counts, clip paths, partner offsets and highlight frames. The inclusive range `0…frames` contains `frames + 1` samples. Use `duration` for playback. Each last key matches the first.
 
@@ -111,4 +136,4 @@ See [the build guide](guide/build.md) to edit the source, regenerate the assets 
 
 ## License
 
-The original code, animations, dummy, props and previews are available under the [MIT License](LICENSE). Keep the license with redistributed copies. The offline viewer includes [the Three.js license](THIRD_PARTY.txt). The original score uses [CC0 instrument samples](https://github.com/sgossner/VCSL).
+The original code, animations, dummy, props and previews are available under the [MIT License](LICENSE). Keep the license with redistributed copies. The offline viewer includes [the Three.js license](THIRD_PARTY.txt). Both trailers use the same original music, timed separately for each edit. The instrument recordings come from a [CC0 sample library](https://github.com/sgossner/VCSL).

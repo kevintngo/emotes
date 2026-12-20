@@ -69,6 +69,8 @@ let reaction
 function show(time = 0) {
   reaction?.remove()
   reaction = library.create(select.value, { loop: true, props: props.checked })
+  const preview = library.catalog.emotes.find(e=>e.id === select.value)
+  reaction.group.rotation.y = THREE.MathUtils.degToRad(preview.previewYaw)
   reaction.seek(time)
   scene.add(reaction.group)
 }

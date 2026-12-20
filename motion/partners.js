@@ -1,8 +1,8 @@
 import { take, h, gate, hump, face, fixed, V } from './core.js'
 
-function duet(id, label, spacing, frames, hit, build) {
+export function duet(id, label, spacing, frames, hit, build) {
   const roles = [1, -1].map((g, i) => {
-    const { cue, body, hands, feet, extra } = build(g)
+    const { cue, body, hands, feet, extra, air } = build(g)
     return Object.assign(
       take({
         id: id + (i ? 'B' : 'A'),
@@ -14,6 +14,7 @@ function duet(id, label, spacing, frames, hit, build) {
         frames,
         hit,
         extra,
+        air,
       }),
       {
         pairing: id,

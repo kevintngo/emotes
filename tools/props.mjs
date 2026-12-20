@@ -120,9 +120,16 @@ class Collection extends Binary {
       indices: this.accessor(g.index.array, 'SCALAR', { target: 34963 }),
     }
   }
-  rack(list, y) {
+  rack(list) {
     const parts = list.map(({ object, bone, clip }, i) => {
       const q = new T.Quaternion().setFromEuler(new T.Euler(0.16, -PI / 2 + (i % 2 === 0 ? 0.31 : -0.31), 0))
+      if (bone.startsWith('hand')) {
+        if (clip === 'FrontRow') q.multiply(new T.Quaternion().setFromAxisAngle(V(0, 0, 1), PI / 2))
+        else
+          q.multiply(
+            new T.Quaternion().setFromEuler(new T.Euler(bone === 'hand_l' ? -PI / 2 : PI / 2, 0, 0.32)),
+          )
+      }
       const box = new T.Box3()
       const p = V()
       for (const child of object.children) {
@@ -130,10 +137,32 @@ class Collection extends Binary {
         for (let j = 0; j < attr.count; j++)
           box.expandByPoint(p.fromBufferAttribute(attr, j).applyQuaternion(q))
       }
-      return { clip, bone, object, q, center: box.getCenter(V()), w: box.getSize(V()).x }
+      const size = box.getSize(V())
+      return { clip, bone, object, q, center: box.getCenter(V()), w: size.x, h: size.y }
     })
-    const padding = (1.245 - parts.reduce((s, u) => s + u.w, 0)) / parts.length
-    let x = -0.6225 + padding / 2
+    const span = 1.66,
+      gap = 0.042
+    parts.sort((a, b) => b.h - a.h)
+    let y = 0
+    while (parts.length) {
+      const row = []
+      let space = span
+      for (let i = 0; i < parts.length;) {
+        if (parts[i].w + gap > space && row.length) {
+          i++
+          continue
+        }
+        space -= parts[i].w + gap
+        row.push(parts.splice(i, 1)[0])
+      }
+      const height = row[0].h
+      this.row(row, y + height / 2, span)
+      y += height + gap
+    }
+  }
+  row(parts, y, span) {
+    const padding = (span - parts.reduce((s, u) => s + u.w, 0)) / parts.length
+    let x = -span / 2 + padding / 2
     const d = this.data
     for (const { clip, bone, object, q, center, w } of parts) {
       const id = clip + '_' + bone
@@ -160,18 +189,7 @@ class Collection extends Binary {
 export function propLibrary() {
   const pack = new Collection()
   const items = clips.flatMap((c) => accessories(c.id).map((a) => ({ ...a, clip: c.id })))
-  const cuffs = (a) => a.bone.startsWith('lowerarm')
-  const large = (a) => a.clip.startsWith('QuickDraw') || a.clip === 'PocketBeat'
-  const order = ['QuickDrawA', 'PocketBeat', 'QuickDrawB']
-  pack.rack(
-    items.filter(large).sort((a, b) => order.indexOf(a.clip) - order.indexOf(b.clip)),
-    0.43,
-  )
-  pack.rack(
-    items.filter((a) => !cuffs(a) && !large(a)),
-    0.218,
-  )
-  pack.rack(items.filter(cuffs), 0.057)
+  pack.rack(items)
   return pack.bytes()
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

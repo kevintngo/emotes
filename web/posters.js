@@ -4,6 +4,19 @@ import { clips, emotes } from '../motion/index.js'
 import { pair, place } from './layout.js'
 const canvas = document.createElement('canvas')
 const engine = studio(canvas, true)
+const heights = {
+  MatchPoint: 2.62,
+  HeavyLifting: 2.47,
+  FullSend: 2.58,
+  PerfectTen: 2.52,
+  JumpScare: 2.42,
+  FrontRow: 2.66,
+  Rimshot: 2.51,
+  StringTheory: 2.56,
+  NearMiss: 2.24,
+  HighFlyers: 2.4,
+  PhotoOp: 2.4,
+}
 window.renderArt = () => {
   const col = 396,
     h = 300,
@@ -28,7 +41,7 @@ window.renderArt = () => {
   for (const [k, item] of emotes.entries()) {
     const f = item.hit,
       ids = item.takes.map((c) => clips.indexOf(c))
-    const zoom = k === 0 ? 2.62 : ids.length === 2 ? 2.51 : k === 6 ? 2.47 : 2.223
+    const zoom = heights[item.id] ?? (ids.length === 2 ? 2.51 : 2.223)
     const actors = ids.length === 2 ? pair(ids, f) : place(ids, f)
     engine.draw(actors, zoom)
     const x = (k % 5) * col,
@@ -55,10 +68,18 @@ function details() {
     [6, 84, -0.59, 'spine_01', 0.045, 0.325],
     [3, 53, 0.28, 'head', 0.134, 0.458],
     [clips.findIndex((c) => c.id === 'QuickDrawB'), 62, -0.61, 'head', 0.101, 0.431],
+    [21, 90, -0.31, 'head', 0.1, 0.451],
+    [28, 92, 0.07, 'hand_r', 0.153, 0.457],
+    [25, 129, -0.16, 'spine_03', -0.173, 0.603],
+    [27, 89, 0.39, 'head', 0.096, 0.395],
+    [20, 83, -0.1, 'hand_r', 0.153, 0.543],
+    [30, 30, 0.72, 'head', 0.127, 0.469],
+    [22, 116, -0.11, 'head', 0.015, 0.663],
+    [26, 81, 0.12, 'hand_r', 0.161, 0.542],
   ]
   const images = document.createElement('canvas')
   images.width = w * 4
-  images.height = h * 2
+  images.height = h * Math.ceil(shots.length / 4)
   const context = images.getContext('2d')
   context.imageSmoothingQuality = 'high'
   engine.resize(w * 2, h * 2)

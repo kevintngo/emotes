@@ -1,8 +1,22 @@
+import { instrument } from './guitar.js'
+import { crown, nightCap, topHat, ribbons, foam } from './wardrobe.js'
+import { placard, handset, sticks, horn } from './handheld.js'
 import { western } from './western.js'
 import { sports, lifting, wraps } from './sports.js'
 import { phones, antenna } from './audio.js'
 import { bow, shades } from './evening.js'
 const styles = {
+  PowerChord: instrument,
+  RoyalWave: crown,
+  LightsOut: nightCap,
+  FrontRow: foam,
+  StringTheoryA: topHat,
+  NearMissA: () => ribbons(true),
+  NearMissB: () => ribbons(false),
+  PerfectTen: placard,
+  PhotoOp: handset,
+  Rimshot: sticks,
+  SoundCheck: horn,
   MatchPoint: sports,
   PocketBeat: phones,
   ShortCircuit: antenna,

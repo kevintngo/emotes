@@ -18,8 +18,8 @@ window.sheet = (sets, width) => {
   ctx.letterSpacing = -width * 0.00022 + 'px'
   for (let [row, set] of sets.entries()) {
     if (set.film !== undefined) {
-      const { actors, labels } = film(set.film)
-      view.draw(actors, frameHeight)
+      const { actors, labels, height } = reel.film(set.film)
+      view.draw(actors, height)
       ctx.globalAlpha = 1
       ctx.drawImage(canvas, 0, h * row, width, h)
       for (const { id, slot, alpha } of labels) {
@@ -50,9 +50,11 @@ window.sheet = (sets, width) => {
   return out.toDataURL('image/jpeg', 0.965).split(',')[1]
 }
 
-import { film, sections, height as frameHeight } from './film.js'
+import { encore, original } from './film.js'
+let reel = encore
 let image, output, draw, ctx
-window.stage = (width, height, high) => {
+window.stage = (width, height, high, first = false) => {
+  reel = first ? original : encore
   image = document.createElement('canvas')
   draw = studio(image, high)
   draw.resize(width, height)
@@ -69,13 +71,14 @@ window.stage = (width, height, high) => {
 window.exposure = (t, samples, title, plain = false) => {
   const frame = Math.round(t * 60)
   const { width, height } = output
+  const { film, sections } = reel
   const batch = film(frame)
   const cut = sections.some((s) => s.start === frame)
   for (let k = 0; k < samples; k++) {
     const dt = ((k + 0.5) / samples - 0.5) * 0.44
     const { actors } = Math.abs(dt) < 0.00001 ? batch : film(Math.max(cut ? frame : 0, frame + dt))
     if (plain) for (const actor of actors) actor.plain = true
-    draw.draw(actors, frameHeight)
+    draw.draw(actors, batch.height)
     if (draw.renderer.getContext().isContextLost()) throw Error('Graphics context lost')
     ctx.globalAlpha = 1 / (k + 1)
     ctx.drawImage(image, 0, 0)

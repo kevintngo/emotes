@@ -72,7 +72,9 @@ def dummy(path):
         item = make_actor(u.StaticMeshActor, entry["mesh"])
         component = item.get_component_by_class(u.StaticMeshComponent)
         component.set_mobility(u.ComponentMobility.MOVABLE)
-        component.set_static_mesh(lib.load_asset(content + "Props/" + entry["mesh"]))
+        component.set_static_mesh(
+            lib.load_asset(content + "Props/" + entry["mesh"])
+        )
         component.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
         snap = u.AttachmentRule.SNAP_TO_TARGET
         assert item.attach_to_component(m, entry["bone"], snap, snap, snap, False)
@@ -111,7 +113,9 @@ def studio():
     lens = view.get_component_by_class(u.CameraComponent)
     lens.set_editor_property("field_of_view", 35.0)
     lens.set_editor_property("constrain_aspect_ratio", False)
-    view.set_editor_property("auto_activate_for_player", u.AutoReceiveInput.PLAYER0)
+    view.set_editor_property(
+        "auto_activate_for_player", u.AutoReceiveInput.PLAYER0
+    )
     view.modify()
     viewtool = u.get_editor_subsystem(u.UnrealEditorSubsystem)
     viewtool.set_level_viewport_camera_info(
@@ -124,7 +128,9 @@ for emote in catalog["emotes"]:
     if lib.does_asset_exist(path):
         continue
     assert levels.new_level(path, False)
-    for at in emote.get("placement", [{"id": emote["id"], "z": 0, "yaw": 0}]):
+    for at in emote.get(
+        "placement", [{"id": emote["id"], "z": 0, "yaw": emote["previewYaw"]}]
+    ):
         dummy(at)
     studio()
     editor.set_selected_level_actors([])

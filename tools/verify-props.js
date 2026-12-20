@@ -28,8 +28,14 @@ window.checkProps = async () => {
     const pairs = []
     for (const { actor, clip } of take.actors) {
       const source = clips.find((c) => c.id === clip.name)
+      const expected = bank.catalog.clips.find((c) => c.id === clip.name).props
+      check(expected.length === accessories(clip.name).length, clip.name)
       for (const { bone, object } of accessories(clip.name)) {
         const key = clip.name + '_' + bone
+        check(
+          expected.some((p) => p.bone === bone && p.node === key && p.label === object.name),
+          key + ' catalog',
+        )
         const part = actor.getObjectByName(key)
         check(part && part.parent.name === bone && part.parent.isBone, key)
         check(!blank.group.getObjectByName(key), key + ' hidden')

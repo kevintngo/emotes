@@ -1,4 +1,5 @@
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -75,7 +76,9 @@ for entry in cat["emotes"]:
     assert len([a for a in scene.objects if a.type == "ARMATURE"]) == len(
         entry["clips"]
     )
-    for at in entry.get("placement", [{"id": entry["id"], "z": 0, "yaw": 0}]):
+    for at in entry.get(
+        "placement", [{"id": entry["id"], "z": 0, "yaw": entry["previewYaw"]}]
+    ):
         arm = scene.objects[at["id"]]
         assert arm.animation_data.action.name == at["id"]
         assert abs(arm.location.y + at["z"]) < 0.00001
@@ -86,7 +89,8 @@ for entry in cat["emotes"]:
             list(arm.rotation_euler),
             list(arm.matrix_world.to_3x3().col[0]),
         )
-        if at["yaw"]:
-            assert (arm.matrix_world.to_3x3().col[0].y * at["yaw"]) > 89.99
+        forward = arm.matrix_world.to_3x3().col[0]
+        assert abs(forward.x - math.cos(math.radians(at["yaw"]))) < 1e-5
+        assert abs(forward.y - math.sin(math.radians(at["yaw"]))) < 1e-5
         assert scene.objects["Dummy · " + at["id"]].find_armature() == arm
     print("Scene", entry["label"])

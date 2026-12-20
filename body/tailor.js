@@ -72,7 +72,8 @@ export function oval(parent, mat, radii, p, r, steps = 20) {
   return add(parent, mat, g, p, r)
 }
 export function box(parent, mat, size, p, round = 0.001, r) {
-  return add(parent, mat, new RoundedBoxGeometry(...size, 2, round), p, r)
+  const radius = Math.min(round, 0.46 * Math.min(...size))
+  return add(parent, mat, new RoundedBoxGeometry(...size, 2, radius), p, r)
 }
 export function line(parent, mat, points, r, closed = false, detail, radial = 8) {
   const curve = new T.CatmullRomCurve3(

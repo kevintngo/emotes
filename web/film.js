@@ -1,18 +1,16 @@
+import { grip } from '../motion/stage.js'
 import { clips } from '../motion/index.js'
 import { wrist } from '../motion/solve.js'
 import { take, deg, h, mix, clamp, gate, curve, sin, cos, PI } from '../motion/core.js'
 import { pair, slots } from './layout.js'
-export const height = 2.62
-export const beat = 32
-export const frames = beat * 72
-export const duration = frames / 60
+const beat = 32
 
 function duo(at, id) {
   const a = clips.findIndex((c) => c.id === id + 'A')
   const b = clips.findIndex((c) => c.id === id + 'B')
   return [at, [a, b], [beat * 3 - clips[a].hit]]
 }
-const settings = [
+const first = [
   [0, [0, 1, 2], [0, 103, 202], [8, 0, 12]],
   duo(12, 'LeftHanging'),
   [20, [4, 3, 5], [0, 107, 194], [-11, -20, 8]],
@@ -20,6 +18,22 @@ const settings = [
   duo(40, 'Shockwave'),
   [48, [6, 7, 8], [0, 109, 191], [-14, -8, 46]],
   [60, [9, 10, 11], [0, 151, 64], [2, 6, -12]],
+]
+const index = (name) => {
+  const i = clips.findIndex((c) => c.id === name)
+  if (i < 0) throw Error('Missing performance ' + name)
+  return i
+}
+const two = (at, name, offset, span) => [at, [index(name + 'A'), index(name + 'B')], [offset], null, span]
+const line = (at, names, starts, yaws, span) => [at, names.map(index), starts, yaws, span]
+const second = [
+  line(0, ['SlowClap', 'FullSend', 'PerfectTen'], [61, 0, 159], [22, 66, -6], 2.58),
+  two(12, 'StringTheory', 6, 2.61),
+  line(20, ['JumpScare', 'LightsOut', 'SoundCheck'], [155, 28, 75], [26, -5, -37], 2.51),
+  two(32, 'NearMiss', 1, 2.12),
+  line(40, ['RoyalWave', 'PhotoOp', 'Swoon'], [8, 89, 158], [8, -12, 12], 2.46),
+  line(52, ['Rimshot', 'PowerChord', 'FrontRow'], [0, 127, 258], [16, 3, -10], 2.69),
+  two(68, 'HighFlyers', 0, 2.39),
 ]
 function observer(section, i, beg, end) {
   const { starts, yaws, ids } = section
@@ -68,7 +82,22 @@ function observer(section, i, beg, end) {
     [elbow, elbow],
     [loose, rest],
   ]
-  const idle = stands[which].map((t) => wrist(0, ...t).slice(1))
+  const held = grip('idle', { x: 0.127, y: -0.33, z: 0.339 })
+  const more = {
+    SlowClap: [elbow, rest],
+    FullSend: [loose, rest],
+    PerfectTen: [held, elbow],
+    JumpScare: [brace, elbow],
+    LightsOut: [rest, loose],
+    SoundCheck: [held, elbow],
+    RoyalWave: [elbow, loose],
+    PhotoOp: [held, rest],
+    Swoon: [loose, rest],
+    Rimshot: [held, held],
+    PowerChord: [rest, rest],
+    FrontRow: [h(held, { shape: 'point' }), brace],
+  }
+  const idle = (stands[which] ?? more[clips[which].id]).map((t) => wrist(0, ...t).slice(1))
   const weight = (t) =>
     gate(
       t,
@@ -95,6 +124,10 @@ function observer(section, i, beg, end) {
         if (ids[0] === 0) nod += -11 * gate(p, 20, 44, 57, 80) + 14 * gate(p, 240, 282, 316, 346)
         if (ids[0] === 4) nod += 20 * gate(p, 161, 191, 221, 243)
         if (ids[0] === 6) nod += -12 * gate(p, 64, 91, 121, 141)
+        if (clips[which].id === 'SlowClap' || clips[which].id === 'PerfectTen')
+          nod -= 18 * gate(p, 13, 36, 62, 84)
+        if (clips[which].id === 'FrontRow' || clips[which].id === 'Rimshot')
+          nod += 7 * sin(((p - 6) * PI) / 15)
         if (ids[0] === 9) nod += 11 * gate(p, 241, 264, 289, 324)
         const gaze =
           1 -
@@ -124,62 +157,70 @@ function observer(section, i, beg, end) {
     },
   })
 }
-export const sections = settings.map(([at, ids, starts, yaws], i) => {
-  const start = at * beat,
-    length = ((settings[i + 1]?.[0] ?? 72) - at) * beat
-  const a = { start, length, ids, starts, yaws }
-  if (ids.length === 3)
-    a.rests = ids.map((id, j) => {
-      const offset = starts[j]
-      return [observer(a, j, 0, offset), observer(a, j, offset + clips[id].frames, length)]
-    })
-  if (ids.length === 2)
-    a.breathe = ids.map((id, j) =>
-      take({
-        id: 'Breathe',
-        frames: length,
-        body: [],
-        hands: [],
-        extra: {
-          body(t, b) {
-            const d = starts[0],
-              e = clips[id].frames + d
-            const w = 1 - gate(t, -11, d, e, length + 9)
-            b.nod += w * (4 + 6.5 * sin((t + j * 44) / 15))
-            b.z += w * 0.023 * cos(t * 0.076 + j * PI)
-            b.height -= w * 0.02
-            b.bow += w * 4 * cos(t * 0.061 + 2 * j)
-            b.lean += w * 7 * sin(t * 0.045 + j * PI)
+function assemble(settings, beat, beats) {
+  const frames = beat * beats
+  const sections = settings.map(([at, ids, starts, yaws, height = 2.62], i) => {
+    const start = at * beat,
+      length = ((settings[i + 1]?.[0] ?? beats) - at) * beat
+    const a = { start, length, ids, starts, yaws, height }
+    if (ids.length === 3)
+      a.rests = ids.map((id, j) => {
+        const offset = starts[j]
+        return [observer(a, j, 0, offset), observer(a, j, offset + clips[id].frames, length)]
+      })
+    if (ids.length === 2)
+      a.breathe = ids.map((id, j) =>
+        take({
+          id: 'Breathe',
+          frames: length,
+          body: [],
+          hands: [],
+          extra: {
+            body(t, b) {
+              const d = starts[0],
+                e = clips[id].frames + d
+              const w = 1 - gate(t, -11, d, e, length + 9)
+              b.nod += w * (4 + 6.5 * sin((t + j * 44) / 15))
+              b.z += w * 0.023 * cos(t * 0.076 + j * PI)
+              b.height -= w * 0.02
+              b.bow += w * 4 * cos(t * 0.061 + 2 * j)
+              b.lean += w * 7 * sin(t * 0.045 + j * PI)
+            },
           },
-        },
-      }),
-    )
-  return a
-})
-export function film(frame) {
-  const f = clamp(frame, 0, frames - 0.0001)
-  const section = sections.find((s) => f < s.start + s.length)
-  const { ids, starts, yaws, rests, start, length } = section
-  const t = f - start,
-    labels = []
-  const two = ids.length === 2
-  const fade = gate(t, start === 0 ? -14 : 0, start === 0 ? 0 : 11, length - 12, length)
-  if (two) {
-    let time = t - starts[0]
-    const actors = pair(ids, time)
-    if (time < 0 || time > clips[ids[0]].frames)
-      actors.forEach((a, i) => (a.pose = section.breathe[i].sample(t)))
-    labels.push({ id: ids[0], slot: 0.5, alpha: fade })
-    return { actors, labels }
-  }
-  const actors = ids.map((id, i) => {
-    const clip = clips[id],
-      u = t - starts[i],
-      p = rests[i]
-    const pose = u < 0 ? p[0].sample(t) : u > clip.frames ? p[1].sample(u - clip.frames) : clip.sample(u)
-    const active = gate(u, -14, 15, clip.frames - 24, clip.frames + 6)
-    labels.push({ id, slot: slots[i], alpha: fade * (0.54 + 0.46 * active) })
-    return { id: clip.id, pose, yaw: yaws[i] * deg, z: (((1 - i) * height * 16) / 9) * 0.31 }
+        }),
+      )
+    return a
   })
-  return { actors, labels }
+  function film(frame) {
+    const f = clamp(frame, 0, frames - 0.0001)
+    const section = sections.find((s) => f < s.start + s.length)
+    const { ids, starts, yaws, rests, start, length, height } = section
+    const t = f - start,
+      labels = []
+    const two = ids.length === 2
+    const fade = gate(t, start === 0 ? -14 : 0, start === 0 ? 0 : 11, length - 12, length)
+    if (two) {
+      let time = t - starts[0]
+      const actors = pair(ids, time)
+      if (time < 0 || time > clips[ids[0]].frames)
+        actors.forEach((a, i) => (a.pose = section.breathe[i].sample(t)))
+      labels.push({ id: ids[0], slot: 0.5, alpha: fade })
+      return { actors, labels, height }
+    }
+    const actors = ids.map((id, i) => {
+      const clip = clips[id],
+        u = t - starts[i],
+        p = rests[i]
+      const pose = u < 0 ? p[0].sample(t) : u > clip.frames ? p[1].sample(u - clip.frames) : clip.sample(u)
+      const active = gate(u, -14, 15, clip.frames - 24, clip.frames + 6)
+      labels.push({ id, slot: slots[i], alpha: fade * (0.54 + 0.46 * active) })
+      return { id: clip.id, pose, yaw: yaws[i] * deg, z: (((1 - i) * height * 16) / 9) * 0.31 }
+    })
+    return { actors, labels, height }
+  }
+  return { film, frames, sections, duration: frames / 60 }
 }
+export const original = assemble(first, 32, 72)
+export const encore = assemble(second, 30, 76)
+export const { film, frames, duration, sections } = encore
+export const reels = [original, encore]

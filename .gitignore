@@ -5,6 +5,7 @@ work/
 .ruff_cache/
 *.mp4
 !guide/trailer.mp4
+!guide/encore.mp4
 __pycache__/
 *.blend[0-9]*
 *.log

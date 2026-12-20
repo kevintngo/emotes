@@ -5,7 +5,7 @@ import { shells } from '../body/shell.js'
 import { V, deg, side, both } from '../body/math.js'
 import { clips, emotes } from '../motion/index.js'
 import { clearance } from './clearance.mjs'
-import { film, sections, frames } from '../web/film.js'
+import { original, reels } from '../web/film.js'
 
 const samples = Number(process.env.SUBSTEPS ?? 2)
 assert(Number.isInteger(samples) && samples > 0)
@@ -125,34 +125,41 @@ for (const e of emotes.filter((v) => v.spacing)) {
     const hits = testPair(a.sample(f), b.sample(f), x, y)
     assert(!hits.length, e.id + ' collision ' + f + ' ' + hits.join())
   }
-  if (e.id === 'Shockwave') {
+  if (e.id === 'Shockwave' || e.id === 'HighFlyers') {
     let gap = e.spacing
     for (const [j, c] of e.takes.entries()) {
       const hand = c.sample(c.hit),
         suffix = j ? '_l' : '_r'
-      const parts = joints.filter((k) => k.endsWith(suffix) && k.includes('_0'))
+      const parts = joints.filter((k) => k.endsWith(suffix) && (k.includes('_0') || k.startsWith('hand')))
       gap -= Math.max(...parts.map((k) => boundary(hand, k, 'x', 1)))
     }
-    console.log('Knuckle separation', (1000 * gap).toFixed(2), 'mm')
+    console.log(e.label + ' hand gap', (1000 * gap).toFixed(2), 'mm')
     assert(gap >= 0 && gap < 0.004)
   }
 }
 assert.deepEqual(
-  [...new Set(sections.flatMap((s) => s.ids))].sort((a, b) => a - b),
+  reels.flatMap((r) => r.sections.flatMap((s) => s.ids)).sort((a, b) => a - b),
   clips.map((_, i) => i),
 )
-const draw = sections.findIndex((s) => clips[s.ids[0]].id === 'QuickDrawA')
-assert(draw >= 0 && clips[sections[draw + 1]?.ids[0]]?.id === 'ShockwaveA')
-for (const s of sections.filter((s) => s.ids.length === 2)) {
+const draw = original.sections.findIndex((s) => clips[s.ids[0]].id === 'QuickDrawA')
+assert(draw >= 0 && clips[original.sections[draw + 1]?.ids[0]]?.id === 'ShockwaveA')
+for (const s of original.sections.filter((s) => s.ids.length === 2)) {
   for (const id of s.ids) assert.equal(s.starts[0] + clips[id].hit, 96)
 }
-for (let f = 0; f < frames; f++) {
-  const { actors } = film(f)
-  const roots = actors.map((a) => new Matrix4().makeRotationY(a.yaw).setPosition(a.x ?? 0, 0, a.z))
-  for (let [j, a] of actors.entries()) {
-    assert(!self(a.pose).length, 'Film contact ' + f)
-    if (j)
-      assert(!testPair(actors[j - 1].pose, a.pose, roots[j - 1], roots[j]).length, 'Film interaction ' + f)
+for (const { film, frames, sections } of reels) {
+  for (const s of sections)
+    for (const [i, k] of s.ids.entries()) {
+      const start = s.starts[i] ?? s.starts[0]
+      assert(start >= 0 && start + clips[k].frames <= s.length, clips[k].id + ' timing')
+    }
+  for (let f = 0; f < frames; f++) {
+    const { actors } = film(f)
+    const roots = actors.map((a) => new Matrix4().makeRotationY(a.yaw).setPosition(a.x ?? 0, 0, a.z))
+    for (let [j, a] of actors.entries()) {
+      assert(!self(a.pose).length, 'Film contact ' + f)
+      if (j)
+        assert(!testPair(actors[j - 1].pose, a.pose, roots[j - 1], roots[j]).length, 'Film interaction ' + f)
+    }
   }
+  console.log(frames, 'film frames checked')
 }
-console.log(frames, 'film frames checked')

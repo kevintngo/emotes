@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { emotes } from '../motion/index.js'
 import { once } from 'node:events'
 import { demo } from './demo.mjs'
 import { usePage } from './browser.mjs'
@@ -15,7 +16,10 @@ try {
     await page.locator('select:enabled').waitFor({ timeout: 15000 })
     const selector = page.locator('#emote')
     const list = await selector.locator('option').evaluateAll((opts) => opts.map((p) => p.value))
-    assert.equal(new Set(list).size, 15)
+    assert.deepEqual(
+      list,
+      emotes.map((e) => e.id),
+    )
     assert.equal(await selector.inputValue(), 'QuickDraw')
     assert.equal(list[list.indexOf('QuickDraw') + 1], 'Shockwave')
     await page.waitForFunction(() => !!document.querySelector('canvas')?.width)

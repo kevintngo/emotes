@@ -149,6 +149,7 @@ export function take(spec) {
       const details = extra.arm?.(g, t, result, q) ?? {}
       arm(result, g, q, details)
     }
+    if (extra.finish) extra.finish(t, result)
     return result
   }
   return {

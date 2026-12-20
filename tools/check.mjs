@@ -86,7 +86,8 @@ await usePage(
       await seek(emotes[j].hit)
       assert.equal(await attr('seek', 'max'), String(emotes[j].frames))
     }
-    await click('prev')
+    await click('browse')
+    await cards.nth(emotes.findIndex((e) => e.id === 'QuickDraw')).click()
     await seek(90)
     assert.deepEqual(await labels(), ['Quick Draw'])
     await shot('quick-draw')
@@ -115,17 +116,31 @@ await usePage(
     assert.deepEqual(await labels(), ['Match Point'])
     await seek(50)
     await shot('mobile')
-    await click('prev')
-    await click('prev')
+    await click('browse')
+    await cards.nth(emotes.findIndex((e) => e.id === 'QuickDraw')).click()
     await seek(90)
     assert.deepEqual(await labels(), ['Quick Draw'])
     await shot('mobile-pair')
     await press('b')
     await shot('mobile-picker')
     await press('Escape')
+    for (const [hash, visible] of [
+      ['Encore', 'Full Send'],
+      ['PhotoOp', 'Photo Op'],
+      ['HighFlyers', 'High Flyers'],
+    ]) {
+      await page.evaluate((k) => {
+        location.hash = k
+      }, hash)
+      await page.waitForFunction((label) => document.querySelector('#labels')?.textContent === label, visible)
+      assert.deepEqual(await labels(), [visible])
+    }
+    await seek(96)
+    await download(['HighFlyersA', 'HighFlyersB'])
+    await shot('mobile-high-five')
     assert.equal(await page.locator('#error').isVisible(), false)
     assert.equal(offline.length, 0)
-    console.log('Offline controls, all selections, three GLB exports and narrow layout checked')
+    console.log('Offline controls, all selections, four GLB exports and narrow layout checked')
   },
   1440,
   900,

@@ -6,7 +6,8 @@ import bpy
 from mathutils import Quaternion
 
 root = Path(__file__).resolve().parents[1]
-actions = json.loads((root / "pack/catalog.json").read_text())["emotes"]
+catalog = json.loads((root / "pack/catalog.json").read_text())
+actions = catalog["emotes"]
 bpy.ops.wm.open_mainfile(
     filepath=str(root / "pack/Blender/Emotes.blend"), load_ui=False
 )
@@ -17,7 +18,9 @@ peak = 0
 for action in actions:
     name = action["clips"][0]
     scene = play(name, props=True)
-    items = [o for o in scene.objects if o.get("emote_prop") and not o.hide_render]
+    items = [
+        o for o in scene.objects if o.get("emote_prop") and not o.hide_render
+    ]
     assert all(o["clip"] in action["clips"] for o in items)
     assert all(o.visible_get() for o in items)
     if not items:
@@ -47,8 +50,10 @@ for action in actions:
             samples += 1
     play(name, props=False)
     assert all(o.hide_render and o.hide_viewport for o in items)
-assert len(seen) == 14, seen
-assert len([obj for obj in bpy.data.objects if obj.get("emote_prop")]) == len(seen)
+assert seen == {p["node"] for c in catalog["clips"] for p in c["props"]}, seen
+assert len([obj for obj in bpy.data.objects if obj.get("emote_prop")]) == len(
+    seen
+)
 print(
     "Verified",
     len(seen),

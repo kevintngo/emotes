@@ -61,7 +61,14 @@ with open(out / "unreal.bin", "wb") as f:
                 q = t.rotation * bind[k]
                 f.write(
                     struct.pack(
-                        "<7f", p.x * 0.01, p.z * 0.01, p.y * 0.01, -q.x, -q.z, -q.y, q.w
+                        "<7f",
+                        p.x * 0.01,
+                        p.z * 0.01,
+                        p.y * 0.01,
+                        -q.x,
+                        -q.z,
+                        -q.y,
+                        q.w,
                     )
                 )
         print("CHECK", c["id"])
@@ -75,7 +82,8 @@ for asset in u.EditorAssetLibrary.list_assets(folder + "Props", False, False):
         role, bone = mesh.get_name().removeprefix("SM_").split("_", 1)
         props.setdefault(role, {})[bone] = mesh
         assert all(
-            m.material_interface and m.material_interface.get_name().startswith("M_")
+            m.material_interface
+            and m.material_interface.get_name().startswith("M_")
             for m in mesh.get_editor_property("static_materials")
         )
 loaded = 0
@@ -89,10 +97,14 @@ for entry in cat["emotes"]:
         == u.AutoReceiveInput.PLAYER0
     )
     roles = {
-        a.get_actor_label(): a for a in actors if isinstance(a, u.SkeletalMeshActor)
+        a.get_actor_label(): a
+        for a in actors
+        if isinstance(a, u.SkeletalMeshActor)
     }
     assert set(roles) == set(entry["clips"])
-    for at in entry.get("placement", [{"id": entry["id"], "z": 0, "yaw": 0}]):
+    for at in entry.get(
+        "placement", [{"id": entry["id"], "z": 0, "yaw": entry["previewYaw"]}]
+    ):
         obj = roles[at["id"]]
         assert abs(obj.get_actor_location().y - at["z"] * 100) < 0.0001
         assert abs(obj.get_actor_rotation().yaw + at["yaw"]) < 0.0001
@@ -108,10 +120,15 @@ for entry in cat["emotes"]:
         pieces = [
             a
             for a in actors
-            if isinstance(a, u.StaticMeshActor) and a.get_attach_parent_actor() == obj
+            if isinstance(a, u.StaticMeshActor)
+            and a.get_attach_parent_actor() == obj
         ]
         expected = props.get(at["id"], {})
-        assert len(pieces) == len(expected), (at["id"], len(pieces), len(expected))
+        assert len(pieces) == len(expected), (
+            at["id"],
+            len(pieces),
+            len(expected),
+        )
         for item in pieces:
             part = item.get_component_by_class(u.StaticMeshComponent)
             bone = str(item.get_attach_parent_socket_name())
@@ -122,5 +139,5 @@ for entry in cat["emotes"]:
             assert max(abs(angle.roll), abs(angle.yaw), abs(angle.pitch)) < 0.001
             loaded += 1
     print("MAP", entry["id"])
-assert loaded == 14, loaded
+assert loaded == sum(len(c["props"]) for c in cat["clips"]), loaded
 print("CHECKED ACCESSORIES", loaded)

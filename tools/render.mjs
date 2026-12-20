@@ -4,10 +4,12 @@ import { existsSync, mkdirSync, rmSync, mkdtempSync } from 'node:fs'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { frames, duration } from '../web/film.js'
+import { original, encore } from '../web/film.js'
 
 const args = process.argv.slice(2)
-const output = path.resolve(args[0] || 'Emotes-Reactions.mp4')
+const first = args.includes('--original')
+const { frames, duration } = first ? original : encore
+const output = path.resolve(args[0] || (first ? 'Emotes-Reactions.mp4' : 'Emotes-Encore.mp4'))
 const width = Number(args[1] || 1920)
 const samples = Number(args[2] || 3)
 const height = (width * 9) / 16
@@ -96,7 +98,7 @@ try {
       try {
         await usePage(null, async (page) => {
           await page.addScriptTag({ content: code })
-          await page.evaluate(([w, h]) => stage(w, h, true), [width * scale, height * scale])
+          await page.evaluate(([w, h, a]) => stage(w, h, true, a), [width * scale, height * scale, first])
 
           while (frame < total) {
             const data = await page.evaluate(
@@ -136,7 +138,7 @@ try {
     '-movflags',
     '+faststart',
     '-metadata',
-    'title=Emotes · Reactions',
+    first ? 'title=Emotes · Reactions' : 'title=Emotes · Encore',
     output,
   ]).done
   console.log('Exported', output, 'in', Math.round((performance.now() - t0) / 1000) + 's')

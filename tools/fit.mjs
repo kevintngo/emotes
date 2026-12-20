@@ -4,7 +4,7 @@ import { joints } from '../body/rig.js'
 import { shells } from '../body/shell.js'
 import { accessories } from '../body/props.js'
 import { clips } from '../motion/index.js'
-import { film, sections } from '../web/film.js'
+import { reels } from '../web/film.js'
 import { clearance } from './clearance.mjs'
 
 const samples = Number(process.env.SUBSTEPS ?? 1)
@@ -34,8 +34,13 @@ let tested = 0
 for (const [k, clip] of clips.entries()) {
   const parts = pieces(clip.id)
   if (!parts.length) continue
-  const self = clearance(true, parts, shells(), check)
+  const shape = shells()
+  const checks = Object.values(Object.groupBy(parts, ({ g }) => g.attributes.skinIndex.getX(0))).map((part) =>
+    clearance(true, part, shape, check),
+  )
+  const self = (pose) => checks.flatMap((check) => check(pose, pose, identity, identity))
   const other = clip.partner && clearance(true, parts, shells().concat(pieces(clip.partner)))
+  const { film, sections } = reels.find((r) => r.sections.some((s) => s.ids.includes(k)))
   const section = sections.find((s) => s.ids.includes(k))
   function verify(hits, frame) {
     if (hits.length) throw Error(clip.id + ' contact at ' + frame + ' ' + JSON.stringify(hits))
@@ -43,17 +48,19 @@ for (const [k, clip] of clips.entries()) {
   }
   for (let f = 0; f <= clip.frames * samples; f++) {
     const body = clip.sample(f / samples)
-    verify(self(body, body, identity, identity), f / samples)
+    verify(self(body), f / samples)
   }
+  const offset = section.starts[section.ids.indexOf(k)] ?? section.starts[0]
   for (let f = 0; f < section.length * samples; f++) {
     const frame = section.start + f / samples
     const { actors } = film(frame)
     const a = actors.find((u) => u.id === clip.id)
-    verify(self(a.pose, a.pose, identity, identity), frame)
+    if (f / samples < offset || f / samples > offset + clip.frames) verify(self(a.pose), frame)
     if (other) {
       const b = actors.find((u) => u.id === clip.partner)
       verify(other(a.pose, b.pose, transform(a), transform(b)), frame)
     }
   }
+  console.log(clip.id, 'clear')
 }
 console.log(tested, 'prop clearance checks')

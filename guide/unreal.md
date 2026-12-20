@@ -6,9 +6,9 @@ Open `pack/Unreal/Emotes.uproject` in Unreal Engine 5.9. If you have the standal
 
 | Content Browser location | Contents |
 | --- | --- |
-| `Content/Emotes/Previews` | 15 playable maps with framing, lights and characters already placed |
-| `Content/Emotes/Animations` | 18 in-place Animation Sequences sampled at 60 Hz |
-| `Content/Emotes/Props` | 14 separate static meshes plus their materials and textures |
+| `Content/Emotes/Previews` | 30 playable maps with framing, lights and characters already placed |
+| `Content/Emotes/Animations` | 36 in-place Animation Sequences sampled at 60 Hz |
+| `Content/Emotes/Props` | 26 separate static meshes plus their materials and textures |
 | `Content/Emotes` | `SK_Dummy`, its skeleton, materials, compression settings and `IK_Emotes` |
 
 Double-click a sequence to inspect its timeline. Open the corresponding preview map to see the accessories or both roles of a paired action. The animations work without the preview level.
@@ -30,8 +30,11 @@ A faces −Y and B faces +Y. The actors share X and ground height. Use the same 
 | `LeftHanging` | Y +69.1 | Y −69.1 | 81 |
 | `QuickDraw` | Y +90.3 | Y −90.3 | 90 |
 | `Shockwave` | Y +70.6 | Y −70.6 | 78 |
+| `StringTheory` | Y +92.5 | Y −92.5 | 111 |
+| `NearMiss` | Y +54.8 | Y −54.8 | 119 |
+| `HighFlyers` | Y +72.5 | Y −72.5 | 96 |
 
-A prop's name includes its clip ID and socket. For example, attach `SM_QuickDrawA_head` to `head` on `SK_Dummy` using **Snap to Target** for location, rotation and scale. Keep collision off. The prop is already in the local axes of that bone. Check its fit when you change character proportions.
+A prop's name includes its clip ID and socket. For example, attach `SM_QuickDrawA_head` to `head` on `SK_Dummy` using **Snap to Target** for location, rotation and scale. Keep collision off. The prop is already in the local axes of that bone. Check its fit when you change character proportions. In `SoundCheck`, look for a little air between the grille and the face. In `PhotoOp`, check the lens from in front of the phone.
 
 ## Rebuild from source
 

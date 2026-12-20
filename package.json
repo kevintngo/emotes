@@ -10,7 +10,7 @@
     "demo": "node tools/demo.mjs",
     "build": "node tools/build.mjs",
     "export": "node tools/export.mjs",
-    "test": "node tools/test.mjs && node tools/playback.mjs && node tools/fit.mjs",
+    "test": "node tools/test.mjs && node tools/contacts.mjs && node tools/playback.mjs && node tools/fit.mjs",
     "check": "node tools/check.mjs && node tools/check-props.mjs && node tools/check-demo.mjs",
     "render": "node tools/render.mjs"
   },

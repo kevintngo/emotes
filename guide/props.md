@@ -1,6 +1,6 @@
 # Fitting a prop
 
-[Props.glb](../pack/Props.glb) holds 14 pieces for the [Emotes rig](../pack/Emotes.glb). All textures are embedded. The dummy, skeleton and animation tracks are unchanged when a prop is added.
+[Props.glb](../pack/Props.glb) holds 26 pieces for the [Emotes rig](../pack/Emotes.glb). All textures are embedded. The dummy, skeleton and animation tracks are unchanged when a prop is added.
 
 ![Material details at close range](props.jpg)
 
@@ -16,6 +16,17 @@
 | `LeftHangingB` | Sunglasses | `head` |
 | `QuickDrawA` | Sandstone felt hat | `head` |
 | `QuickDrawB` | Chestnut felt hat | `head` |
+| `PerfectTen` | Judging paddle | `hand_r` |
+| `LightsOut` | Nightcap | `head` |
+| `SoundCheck` | Megaphone | `hand_r` |
+| `Rimshot` | Maple drumsticks | `hand_l`, `hand_r` |
+| `PowerChord` | Guitar and shoulder strap | `spine_03` |
+| `FrontRow` | Foam finger | `hand_r` |
+| `RoyalWave` | Garnet crown | `head` |
+| `PhotoOp` | Camera phone | `hand_r` |
+| `StringTheoryA` | Velvet top hat | `head` |
+| `NearMissA` | Red head tie | `head` |
+| `NearMissB` | Teal head tie | `head` |
 
 ## Three.js
 
@@ -47,6 +58,8 @@ Each `Display_` node positions a piece for browsing. Its child has the local ori
 On the supplied glTF rig, parent the child directly to the named joint with zero local translation, identity rotation and unit scale. Discard the display transform. Units are meters, +Y is up and +X is forward. If the importer reorients bones, `extras.bindRotation` gives the original joint orientation in the rest pose, in glTF quaternion order `[x, y, z, w]`. The Blender scene builder uses this to correct the local axes.
 
 For a retargeted character, fit the mesh to the target joint or socket. Check the full action after changing proportions. In particular, check the right index finger during frames 140–152 of `QuickDrawA` and the crossed wrists in any replacement pair.
+
+The [catalog](../pack/catalog.json) stores the node, parent bone and label under each clip's `props` array. A guitar follows the chest so both hands can move independently. For a new character, fit the strap first, then adjust the fret hand and strumming hand. See [contact checks](retarget.md#check-the-fit) for the phone, megaphone and other close gestures.
 
 ## Editing
 

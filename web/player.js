@@ -389,7 +389,14 @@ canvas.addEventListener('webglcontextlost', (event) => {
 canvas.addEventListener('webglcontextrestored', () => location.reload())
 try {
   scene = studio(canvas)
-  select(0, lineup, false)
+  const fromLink = () => {
+    const name = (location.hash.slice(1) || document.body.dataset.start || '').toLowerCase()
+    const reel = name === 'encore'
+    const n = emotes.findIndex((e) => e.id.toLowerCase() === (reel ? 'fullsend' : name))
+    select(Math.max(n, 0), (reel || n < 0) && !compact(), false)
+  }
+  window.addEventListener('hashchange', fromLink)
+  fromLink()
   active = true
   new ResizeObserver(resize).observe(el('stage'))
   frame()

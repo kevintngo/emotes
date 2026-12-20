@@ -21,7 +21,9 @@ for image in gltf["images"]:
     path = f"T_{kind}_{channel}"
     view = gltf["bufferViews"][image["bufferView"]]
     start = 28 + n + view.get("byteOffset", 0)
-    (folder / (path + ".png")).write_bytes(packed[start : start + view["byteLength"]])
+    (folder / (path + ".png")).write_bytes(
+        packed[start : start + view["byteLength"]]
+    )
     images.setdefault(kind, {})[channel] = path
 
 bpy.ops.wm.open_mainfile(
@@ -62,9 +64,12 @@ for source in sorted(bpy.data.objects, key=lambda o: o.name):
         a, b, c = uv[i].uv, uv[j].uv, uv[k].uv
         area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
         if abs(area) < 1e-12:
-            uv[i].uv = (0.05, 0.05)
-            uv[j].uv = (0.95, 0.05)
-            uv[k].uv = (0.05, 0.95)
+            normal = face.normal
+            axis = max(range(3), key=lambda n: abs(normal[n]))
+            x, y = (axis + 1) % 3, (axis + 2) % 3
+            for loop in face.loop_indices:
+                p = mesh.vertices[mesh.loops[loop].vertex_index].co
+                uv[loop].uv = (p[x] * 4, p[y] * 4)
     mesh.update()
     bpy.context.view_layer.update()
     body.select_set(True)
@@ -97,7 +102,7 @@ for source in sorted(bpy.data.objects, key=lambda o: o.name):
         }
     )
     bpy.data.objects.remove(body, do_unlink=True)
-assert len(items) == 14
+assert len(items) == len(gltf["meshes"])
 (folder / "props.json").write_text(
     json.dumps({"images": images, "items": items}, indent=2) + "\n"
 )

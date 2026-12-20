@@ -127,10 +127,13 @@ export function clearance(all = false, pieces = shells(), partner, filter) {
       )
   const xforms = Object.fromEntries(joints.map((k) => [k, new T.Matrix4()]))
   if (partner) for (const k of joints) xforms['+' + k] = new T.Matrix4()
+  const anchor = partner && branches.length === 1 ? branches[0].joint : null
+  const previous = new Map()
+  const inverse = new T.Matrix4()
   const one = V(1, 1, 1)
   let n = 0
   function update(a) {
-    if (a.current === n) return
+    if (a.current === n || (a.joint === anchor && a.current >= 0)) return
     const m = xforms[a.joint],
       x = m.elements
     a.current = n
@@ -168,8 +171,27 @@ export function clearance(all = false, pieces = shells(), partner, filter) {
       if (root) xforms[k].premultiply(root)
       if (partner) xforms['+' + k].compose(second.p[k], second.r[k], one).premultiply(partnerRoot)
     }
+    if (anchor) {
+      inverse.copy(xforms[anchor]).invert()
+      xforms[anchor].identity()
+    }
     const touched = []
-    for (const [u, v] of pairs) if (hit(u, v)) touched.push([u.joint, v.joint])
+    for (const [u, v] of pairs) {
+      if (anchor) {
+        const matrix = xforms[v.joint].premultiply(inverse)
+        let last = previous.get(v)
+        if (!last) {
+          last = { matrix: new T.Matrix4(), hit: false }
+          previous.set(v, last)
+        } else if (matrix.elements.every((x, i) => Math.abs(x - last.matrix.elements[i]) < 1e-12)) {
+          if (last.hit) touched.push([u.joint, v.joint])
+          continue
+        }
+        last.matrix.copy(matrix)
+        last.hit = hit(u, v)
+        if (last.hit) touched.push([u.joint, v.joint])
+      } else if (hit(u, v)) touched.push([u.joint, v.joint])
+    }
     return touched
   }
 }

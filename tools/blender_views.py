@@ -12,11 +12,13 @@ def colors(obj):
     source = attr.name
     palette = []
     for mat in mesh.materials:
-        name = mat.name.split()
+        color = mat.name.split()[1].split(".")[0].zfill(6)
+        assert len(color) == 6, mat.name
+        channels = [int(color[i : i + 2], 16) / 255 for i in (0, 2, 4)]
         tint = Vector(
             tuple(
-                pow(max(0, (int(name[1][i : i + 2], 16) / 255 + 0.055) / 1.055), 2.4)
-                for i in (0, 2, 4)
+                x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+                for x in channels
             )
         )
         palette.append(tint)
@@ -51,7 +53,9 @@ def studio():
         obj = bpy.data.objects.new(name, data)
         obj.location = location
         obj.rotation_euler = (
-            (Vector((0, 0, 0.926)) - obj.location).to_track_quat("-Z", "Y").to_euler()
+            (Vector((0, 0, 0.926)) - obj.location)
+            .to_track_quat("-Z", "Y")
+            .to_euler()
         )
         group.objects.link(obj)
         return obj
@@ -137,7 +141,9 @@ def previews(scene, arm, mesh, catalog, source):
         preview.camera = cam
         preview.world = world
         gear = None
-        for place in entry.get("placement", [{"id": entry["id"], "yaw": 0, "z": 0}]):
+        for place in entry.get(
+            "placement", [{"id": entry["id"], "yaw": entry["previewYaw"], "z": 0}]
+        ):
             name = place["id"]
             actor = arm.copy()
             actor.name = name
@@ -151,7 +157,9 @@ def previews(scene, arm, mesh, catalog, source):
             model = mesh.copy()
             model.name = "Dummy · " + name
             model.parent = actor
-            next(m for m in model.modifiers if m.type == "ARMATURE").object = actor
+            next(
+                m for m in model.modifiers if m.type == "ARMATURE"
+            ).object = actor
             preview.collection.objects.link(actor)
             preview.collection.objects.link(model)
             preview.view_layers[0].objects.active = actor
